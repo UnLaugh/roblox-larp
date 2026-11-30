@@ -10,3 +10,4 @@ __pycache__/
 cookie.txt
 key.txt
 cache/
+/generated-artifacts/

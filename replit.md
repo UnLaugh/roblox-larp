@@ -31,23 +31,22 @@ Do not use the workspace domain as a production URL.
 ## Endpoints and access
 
 - `GET /health`: public process health, no Roblox requests.
-- All other routes require `Authorization: Bearer <BLOX_API_KEY>` or an
+- `/ci-key`: requires a valid GitHub OIDC token from the trusted repository's
+  main-branch build workflow.
+- All remaining routes require `Authorization: Bearer <BLOX_API_KEY>` or an
   `/<BLOX_API_KEY>/` URL prefix, including cached model/texture downloads.
 - `GET /budget`: render budget.
 - `POST /look` with JSON `{"user":"builderman"}`: fetch an avatar.
 - `GET /game/<universeId>` and `/badges/<userId>`: Roblox metadata.
 - `GET /file/<modelKey>/<filename>`: cached model or texture.
 
-The iPhone app can use the access-key-prefixed service URL as its `BloxAPI`
-base URL. Its existing configuration has not been changed. Treat that URL as
-a credential; do not publish screenshots, logs, or links containing it.
-The repository's macOS build workflow requests the key through `/ci-key` using
-GitHub's signed OIDC identity. That endpoint is limited to the repository's
-trusted `main`-branch build workflow. The build masks the key in logs and embeds
-it in the IPA, where it can be extracted; the Roblox cookie remains server-side.
-The build workflow uses this Repl's development domain, so the service workflow
-must remain available for the installed app to reach it. This is not a published
-production endpoint.
+The iPhone app build uses this Repl's HTTPS development domain. The repository's
+macOS workflow requests the service key through `/ci-key` using GitHub's signed
+OIDC identity; that endpoint is limited to `UnLaugh/roblox-larp`'s trusted
+`main`-branch build workflow. The build masks the key in logs and embeds it in
+the unsigned IPA, where it can be extracted; the Roblox cookie remains
+server-side. The avatar-service workflow must remain available for the installed
+app to work. This is not a published production endpoint.
 
 The original loopback/reverse-proxy configuration and cookie/key file fallbacks
 remain supported. Direct external binding requires `BLOX_API_KEY`.
