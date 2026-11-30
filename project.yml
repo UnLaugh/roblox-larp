@@ -33,7 +33,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         CADisableMinimumFrameDurationOnPhone: true
         ITSAppUsesNonExemptEncryption: false
-        BloxAPI: https://47f7a8d0-796e-4058-a1ca-d1f9a4a1505b-00-cp3au75a2ljc.spock.replit.dev/KEY
+        BloxAPI: https://roblox-larp.replit.app/KEY
   SalBloxUITests:
     type: bundle.ui-testing
     platform: iOS

@@ -40,7 +40,8 @@ Do not use the workspace domain as a production URL.
 - `GET /game/<universeId>` and `/badges/<userId>`: Roblox metadata.
 - `GET /file/<modelKey>/<filename>`: cached model or texture.
 
-The iPhone app build uses this Repl's public service domain. The repository's
+The iPhone app build uses the published service domain `https://roblox-larp.replit.app`.
+The repository's
 macOS workflow requests the service key through `/ci-key` using GitHub's signed
 OIDC identity; that endpoint is limited to `UnLaugh/roblox-larp`'s trusted
 `main`-branch build workflow. The build masks the key in logs and embeds it in
