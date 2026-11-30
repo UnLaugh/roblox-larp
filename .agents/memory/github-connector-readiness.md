@@ -3,8 +3,8 @@ name: GitHub connector readiness
 description: What to check when this Repl's GitHub connector appears attached but cannot be used.
 ---
 
-The GitHub connector returned `attached: true` from `addIntegration`, but continued to report `status: connect`, and `listConnections("github-source-control")` returned no connections. Repeating the status search did not make it ready. The integration proposal also failed validation for this connector.
+The GitHub connector returned `attached: true` from `addIntegration`, but continued to report `status: connect`, and `listConnections("github-source-control")` returned no connections. However, the repository's configured `origin` remote could still read `main` with `git ls-remote`.
 
-**Why:** An attachment acknowledgement was not evidence that repository API access was available, so attempting GitHub operations would be unsafe and futile.
+**Why:** The connector API and the workspace's Git remote are separate access paths. A disconnected connector status does not mean the repository remote is unavailable.
 
-**How to apply:** Before triggering workflows or changing branches, confirm `searchIntegrations` reports `ready` and that a connection is available. If it remains `connect`, ask the user to finish connecting GitHub in the Replit Integrations UI.
+**How to apply:** If GitHub API access is unavailable, test the configured remote with a read-only `git ls-remote` before concluding GitHub is disconnected. Do not push or trigger CI until the user authorizes the external repository change.
