@@ -38,3 +38,4 @@ externalPort = 80
 deploymentTarget = "vm"
 run = ["bash", "-c", "BLOX_HOST=0.0.0.0 PORT=8000 uv run --frozen python server/avatar_api.py"]
 build = ["uv", "sync", "--frozen"]
+ignorePorts = false
