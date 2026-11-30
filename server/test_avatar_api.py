@@ -66,6 +66,23 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(code, 403)
         self.assertEqual(body["error"], "not for you")
 
+    def test_ci_key_trusts_only_the_fork_main_build(self):
+        claims = {
+            "repository": api.CI_REPO,
+            "ref": "refs/heads/main",
+            "event_name": "push",
+            "workflow_ref": api.CI_REPO + "/.github/workflows/build.yml@refs/heads/main",
+        }
+        self.assertTrue(api.ci_may_have_key("", claims))
+        for update in (
+            {"repository": "salw2e/roblox-larp"},
+            {"ref": "refs/heads/feature"},
+            {"event_name": "pull_request"},
+            {"workflow_ref": api.CI_REPO + "/.github/workflows/other.yml@refs/heads/main"},
+        ):
+            with self.subTest(update=update):
+                self.assertFalse(api.ci_may_have_key("", {**claims, **update}))
+
     def test_cookie_from_environment(self):
         with patch.dict(os.environ, {"ROBLOX_COOKIE": "test-cookie"}):
             self.assertEqual(api.cookie(), "test-cookie")

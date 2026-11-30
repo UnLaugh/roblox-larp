@@ -6,7 +6,7 @@ import numpy as np
 COOKIE_FILE = os.environ.get("ROBLOX_COOKIE_FILE", "cookie.txt")
 KEY_FILE = os.environ.get("BLOX_KEY_FILE", "key.txt")
 API_KEY = os.environ.get("BLOX_API_KEY", "").strip()
-CI_REPO = "salw2e/roblox-larp"
+CI_REPO = "UnLaugh/roblox-larp"
 CACHE = os.environ.get("BLOX_CACHE", "cache")
 PUBLIC = os.environ.get("BLOX_PUBLIC", "")
 if not PUBLIC and os.environ.get("REPLIT_DEV_DOMAIN") and API_KEY:
