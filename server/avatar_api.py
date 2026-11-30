@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-import base64, collections, gzip, hashlib, http.server, json, os, re, shutil, struct, sys, threading, time
+import base64, collections, gzip, hashlib, hmac, http.server, json, os, re, shutil, struct, sys, threading, time
 import urllib.error, urllib.parse, urllib.request
 import numpy as np
 
 COOKIE_FILE = os.environ.get("ROBLOX_COOKIE_FILE", "cookie.txt")
 KEY_FILE = os.environ.get("BLOX_KEY_FILE", "key.txt")
+API_KEY = os.environ.get("BLOX_API_KEY", "").strip()
 CI_REPO = "salw2e/roblox-larp"
 CACHE = os.environ.get("BLOX_CACHE", "cache")
 PUBLIC = os.environ.get("BLOX_PUBLIC", "")
+if not PUBLIC and os.environ.get("REPLIT_DEV_DOMAIN") and API_KEY:
+    PUBLIC = "https://" + os.environ["REPLIT_DEV_DOMAIN"] + "/" + urllib.parse.quote(API_KEY, safe="")
+PUBLIC = PUBLIC.rstrip("/")
 RENDER = os.environ.get("BLOX_RENDER", "")       # the renderer in server/render, when it runs beside this
 UA = "Mozilla/5.0"
 csrf = ""
@@ -25,6 +29,11 @@ calls = collections.deque()
 CALLS_PER_HOUR = 60
 
 def cookie():
+    value = os.environ.get("ROBLOX_COOKIE", "").strip()
+    if value:
+        return value
+    if not os.path.isfile(COOKIE_FILE):
+        raise Refused("The server needs ROBLOX_COOKIE configured before requesting avatars.")
     return open(COOKIE_FILE).read().strip()
 
 def remember(path, value):
@@ -110,7 +119,7 @@ def rbx(url, body=None, login=True):
                 csrf = token
                 continue
             if e.code == 401:
-                raise Refused("The Roblox login on the server has expired. Sal needs to send a new cookie.")
+                raise Refused("Roblox rejected the server login. Replace ROBLOX_COOKIE with a fresh .ROBLOSECURITY cookie from the dedicated account.")
             if e.code == 429:
                 raise Busy(render_wait() if "/avatar/render" in url else "Roblox is busy (too many requests). Try again in a minute.")
             detail = e.read().decode("utf-8", "replace")[:300]
@@ -514,16 +523,42 @@ def look_of_outfit(base, wear):
         raise Refused("Roblox took too long to draw the outfit. Try again.")
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    def authorize(self):
+        # Keep the original reverse-proxy deployment supported on loopback.
+        # Replit's directly exposed listener always requires an access key.
+        if not API_KEY:
+            if os.environ.get("BLOX_HOST", "127.0.0.1") not in ("127.0.0.1", "localhost", "::1"):
+                self.reply(503, {"error": "The server access key is not configured."})
+                return False
+            return True
+        prefix = "/" + urllib.parse.quote(API_KEY, safe="")
+        path = urllib.parse.urlsplit(self.path).path
+        if hmac.compare_digest(path.encode()[:len(prefix.encode())], prefix.encode()) and (
+            path == prefix or path.startswith(prefix + "/")
+        ):
+            self.path = path[len(prefix):] or "/"
+            return True
+        token = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        if hmac.compare_digest(token.encode(), API_KEY.encode()):
+            return True
+        self.reply(401, {"error": "Unauthorized."})
+        return False
+
     def reply(self, code, body, kind="application/json"):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/health":
+            return self.reply(200, {"status": "ok", "renderer": "local" if RENDER else "roblox"})
+        if not self.authorize():
+            return
         if self.path == "/budget":
             return self.reply(200, budget_told())
         g = re.fullmatch(r"/game/(\d{1,15})", self.path)
@@ -545,6 +580,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.reply(200, open(path, "rb").read(), "image/png" if path.endswith(".png") else "text/plain")
 
     def do_POST(self):
+        if not self.authorize():
+            return
         if self.path == "/ci-key":
             return self.ci_key()
         if self.path != "/look":
@@ -582,7 +619,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             token = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
             if not ci_may_have_key(token):
                 return self.reply(403, {"error": "not for you"})
-            self.reply(200, {"key": open(KEY_FILE).read().strip()})
+            self.reply(200, {"key": API_KEY or open(KEY_FILE).read().strip()})
         except Exception as e:
             sys.stderr.write(f"ci-key refused: {e!r}\n")
             self.reply(403, {"error": "not for you"})
@@ -746,4 +783,9 @@ if __name__ == "__main__":
     elif not PUBLIC.startswith("http"):
         sys.exit("BLOX_PUBLIC must be the service's public address (https://.../blox-api/<key>): model links are built from it.")
     else:
-        http.server.ThreadingHTTPServer(("127.0.0.1", 8766), Handler).serve_forever()
+        host = os.environ.get("BLOX_HOST", "127.0.0.1")
+        port = int(os.environ.get("PORT", "8766"))
+        if host not in ("127.0.0.1", "localhost", "::1") and not API_KEY:
+            sys.exit("BLOX_API_KEY is required when exposing the avatar service.")
+        print(f"Avatar service listening on {host}:{port}", flush=True)
+        http.server.ThreadingHTTPServer((host, port), Handler).serve_forever()

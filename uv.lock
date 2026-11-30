@@ -247,9 +247,9 @@ crypto = [
 ]
 
 [[package]]
-name = "repl-nix-workspace"
+name = "salblox-avatar-service"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "numpy" },
     { name = "pyjwt", extra = ["crypto"] },

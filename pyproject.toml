@@ -1,19 +1,10 @@
 [project]
-name = "repl-nix-workspace"
+name = "salblox-avatar-service"
 version = "0.1.0"
-description = "Add your description here"
-authors = [
-    { name = "UnLaugh", email = "78628779+UnLaugh@users.noreply.github.com" }
-]
+description = "Python avatar service for the existing SalBlox iPhone app"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.5.5",
     "pyjwt[crypto]>=2.15.1",
 ]
 
-[project.scripts]
-repl-nix-workspace = "repl_nix_workspace:main"
-
-[build-system]
-requires = ["uv_build>=0.13.4,<0.14.0"]
-build-backend = "uv_build"
