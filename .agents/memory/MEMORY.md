@@ -1,0 +1,1 @@
+- [GitHub connector readiness](github-connector-readiness.md) — an “attached” result may still leave the connector unavailable; verify its live status before API calls.
