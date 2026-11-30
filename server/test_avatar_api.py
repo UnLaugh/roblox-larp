@@ -39,7 +39,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_protected_routes_reject_missing_or_wrong_keys(self):
         for path, method in (("/budget", "GET"), ("/file/" + "0" * 20 + "/a.obj", "GET"),
-                             ("/look", "POST"), ("/ci-key", "POST"),
+                             ("/look", "POST"),
                              ("/test-access-key-wrong/budget", "GET")):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path, method)[0], 401)
@@ -59,6 +59,12 @@ class ServiceTests(unittest.TestCase):
     def test_missing_key_fails_closed_on_public_listener(self):
         with patch.object(api, "API_KEY", ""), patch.dict(os.environ, {"BLOX_HOST": "0.0.0.0"}):
             self.assertEqual(self.request("/budget")[0], 503)
+
+    def test_ci_key_requires_an_approved_github_workflow(self):
+        with patch.object(api, "ci_may_have_key", return_value=False):
+            code, body = self.request("/ci-key", "POST", headers={"Authorization": "Bearer invalid"})
+        self.assertEqual(code, 403)
+        self.assertEqual(body["error"], "not for you")
 
     def test_cookie_from_environment(self):
         with patch.dict(os.environ, {"ROBLOX_COOKIE": "test-cookie"}):

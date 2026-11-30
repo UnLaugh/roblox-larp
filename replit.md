@@ -41,8 +41,13 @@ Do not use the workspace domain as a production URL.
 The iPhone app can use the access-key-prefixed service URL as its `BloxAPI`
 base URL. Its existing configuration has not been changed. Treat that URL as
 a credential; do not publish screenshots, logs, or links containing it.
-`/ci-key` retains its original GitHub identity restrictions and is also protected
-by the service key here; the imported build workflow was not reconfigured.
+The repository's macOS build workflow requests the key through `/ci-key` using
+GitHub's signed OIDC identity. That endpoint is limited to the repository's
+trusted `main`-branch build workflow. The build masks the key in logs and embeds
+it in the IPA, where it can be extracted; the Roblox cookie remains server-side.
+The build workflow uses this Repl's development domain, so the service workflow
+must remain available for the installed app to reach it. This is not a published
+production endpoint.
 
 The original loopback/reverse-proxy configuration and cookie/key file fallbacks
 remain supported. Direct external binding requires `BLOX_API_KEY`.

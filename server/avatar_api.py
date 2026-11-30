@@ -524,6 +524,10 @@ def look_of_outfit(base, wear):
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def authorize(self):
+        # GitHub Actions uses its signed OIDC token at this endpoint to obtain
+        # the app access key. ci_key() performs its own repository/workflow check.
+        if self.path == "/ci-key":
+            return True
         # Keep the original reverse-proxy deployment supported on loopback.
         # Replit's directly exposed listener always requires an access key.
         if not API_KEY:
