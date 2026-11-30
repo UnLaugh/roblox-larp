@@ -40,13 +40,14 @@ Do not use the workspace domain as a production URL.
 - `GET /game/<universeId>` and `/badges/<userId>`: Roblox metadata.
 - `GET /file/<modelKey>/<filename>`: cached model or texture.
 
-The iPhone app build uses this Repl's HTTPS development domain. The repository's
+The iPhone app build uses this Repl's public service domain. The repository's
 macOS workflow requests the service key through `/ci-key` using GitHub's signed
 OIDC identity; that endpoint is limited to `UnLaugh/roblox-larp`'s trusted
 `main`-branch build workflow. The build masks the key in logs and embeds it in
 the unsigned IPA, where it can be extracted; the Roblox cookie remains
-server-side. The avatar-service workflow must remain available for the installed
-app to work. This is not a published production endpoint.
+server-side. A published VM deployment keeps the avatar cache and rate-limit
+state available for the installed app. For development, the Avatar service
+workflow must remain running.
 
 The original loopback/reverse-proxy configuration and cookie/key file fallbacks
 remain supported. Direct external binding requires `BLOX_API_KEY`.

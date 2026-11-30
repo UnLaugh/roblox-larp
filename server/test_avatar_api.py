@@ -87,6 +87,26 @@ class ServiceTests(unittest.TestCase):
         with patch.dict(os.environ, {"ROBLOX_COOKIE": "test-cookie"}):
             self.assertEqual(api.cookie(), "test-cookie")
 
+    def test_public_url_uses_deployment_domain_for_production(self):
+        self.assertEqual(
+            api.public_url("access/key", {
+                "REPLIT_DEPLOYMENT": "1",
+                "REPLIT_DOMAINS": "salblox.replit.app,custom.example",
+                "REPLIT_DEV_DOMAIN": "workspace.replit.dev",
+            }),
+            "https://salblox.replit.app/access%2Fkey",
+        )
+
+    def test_public_url_keeps_development_and_override_behavior(self):
+        self.assertEqual(
+            api.public_url("access-key", {"REPLIT_DEV_DOMAIN": "workspace.replit.dev"}),
+            "https://workspace.replit.dev/access-key",
+        )
+        self.assertEqual(
+            api.public_url("access-key", {"BLOX_PUBLIC": "https://api.example/base/"}),
+            "https://api.example/base",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

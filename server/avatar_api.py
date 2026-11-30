@@ -8,10 +8,20 @@ KEY_FILE = os.environ.get("BLOX_KEY_FILE", "key.txt")
 API_KEY = os.environ.get("BLOX_API_KEY", "").strip()
 CI_REPO = "UnLaugh/roblox-larp"
 CACHE = os.environ.get("BLOX_CACHE", "cache")
-PUBLIC = os.environ.get("BLOX_PUBLIC", "")
-if not PUBLIC and os.environ.get("REPLIT_DEV_DOMAIN") and API_KEY:
-    PUBLIC = "https://" + os.environ["REPLIT_DEV_DOMAIN"] + "/" + urllib.parse.quote(API_KEY, safe="")
-PUBLIC = PUBLIC.rstrip("/")
+
+def public_url(api_key, env):
+    configured = env.get("BLOX_PUBLIC", "").strip()
+    if configured:
+        return configured.rstrip("/")
+    if env.get("REPLIT_DEPLOYMENT") == "1":
+        domain = env.get("REPLIT_DOMAINS", "").split(",")[0].strip()
+    else:
+        domain = env.get("REPLIT_DEV_DOMAIN", "").strip()
+    if domain and api_key:
+        return "https://" + domain + "/" + urllib.parse.quote(api_key, safe="")
+    return ""
+
+PUBLIC = public_url(API_KEY, os.environ)
 RENDER = os.environ.get("BLOX_RENDER", "")       # the renderer in server/render, when it runs beside this
 UA = "Mozilla/5.0"
 csrf = ""
